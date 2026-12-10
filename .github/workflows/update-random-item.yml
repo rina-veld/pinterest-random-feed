@@ -2,7 +2,7 @@ name: Update random feed item
 
 on:
   schedule:
-    - cron: "0 */4 * * *"   # запуск каждые 6 часов
+    - cron: "17 * * * *"   # запуск каждые 1 час 17 минут
   workflow_dispatch:         # ручной запуск
 
 permissions:
