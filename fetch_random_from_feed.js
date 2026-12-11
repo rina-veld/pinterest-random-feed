@@ -1,6 +1,44 @@
+
 const fs = require("fs");
 
 const FEED_URL = "https://iudjzw-en.myshopify.com/a/feed/superfeed.xml";
+
+// Получаем случайную фотографию товара
+async function getRandomProductImage(productUrl, fallbackImage) {
+  try {
+    const url = new URL(productUrl);
+    url.search = "";
+    url.hash = "";
+    url.pathname = url.pathname.replace(/\/$/, "") + ".js";
+
+    const response = await fetch(url.href);
+
+    if (!response.ok) {
+      return fallbackImage;
+    }
+
+    const product = await response.json();
+
+    if (Array.isArray(product.images) && product.images.length > 0) {
+      const randomIndex = Math.floor(
+        Math.random() * product.images.length
+      );
+
+      const randomImage = product.images[randomIndex];
+
+      console.log(
+        `Selected image ${randomIndex + 1} of ${product.images.length}`
+      );
+
+      return new URL(randomImage, productUrl).href;
+    }
+
+    return fallbackImage;
+  } catch (error) {
+    console.warn("Could not fetch product images:", error.message);
+    return fallbackImage;
+  }
+}
 
 async function main() {
   console.log("Fetching feed:", FEED_URL);
@@ -95,9 +133,14 @@ async function main() {
 
   // Чистим данные
   const cleanLink = cleanValue(link);
-  const cleanImage = cleanValue(image);
   const cleanTitle = cleanValue(title);
   const cleanDesc = cleanAndTruncateDesc(cleanValue(description));
+
+  // Выбираем случайную фотографию из галереи товара
+  const cleanImage = await getRandomProductImage(
+    cleanLink,
+    cleanValue(image)
+  );
 
   const payload = {
     generated_at: new Date().toISOString(),
